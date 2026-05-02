@@ -136,7 +136,20 @@ def reset_demo_data() -> None:
         db.close()
 
 
+def seed_demo_data_if_missing() -> None:
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+
+    try:
+        admin = db.query(User).filter(User.email == ADMIN_EMAIL).first()
+        if admin and db.query(Project).filter(Project.created_by_id == admin.id).count() > 0:
+            return
+    finally:
+        db.close()
+
+    reset_demo_data()
+
+
 if __name__ == "__main__":
     reset_demo_data()
     print(f"Seeded demo data. Admin login: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")
-
